@@ -2,6 +2,7 @@ import { FAQ_CORE, FAQ_INTERIOR, FAQ_PROTECTION } from "@/config/faq";
 import { SITE } from "@/config/site";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { getSiteData } from "@/lib/pricing";
+import { formatCompareAt } from "@/lib/pricing-utils";
 
 /**
  * /llms.txt: plain-language business summary for AI answer engines (AEO/GEO).
@@ -12,7 +13,7 @@ export async function GET() {
   const active = services.filter((s) => s.is_active);
 
   const priceLines = active.map(
-    (s) => `- ${s.name}: ${s.display_price}${s.compare_at_price ? ` (regular value ${s.compare_at_price})` : ""} · ${s.short_desc}`,
+    (s) => `- ${s.name}: ${s.display_price}${s.compare_at_price ? ` (regular value ${formatCompareAt(s.compare_at_price)})` : ""} · ${s.short_desc}`,
   );
   const faqLines = [...FAQ_PROTECTION, ...FAQ_INTERIOR, ...FAQ_CORE].map((f) => `### ${f.q}\n${f.a}`);
 
@@ -35,6 +36,7 @@ export async function GET() {
 - [Home: choose a service](${SITE.url}/)
 - [Winter interior deep clean & full detail packages](${SITE.url}/winter-interior)
 - [Full Front PPF, ceramic coating & window tint](${SITE.url}/ppf-ceramic)
+- [Privacy policy](${SITE.url}/privacy)
 
 ## Current prices (CAD + HST)
 ${priceLines.join("\n")}

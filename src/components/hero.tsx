@@ -101,7 +101,7 @@ export async function Hero({
           </div>
         </div>
 
-        <div id={asideId} className="scroll-mt-24">
+        <div id={asideId}>
           {aside}
         </div>
       </div>

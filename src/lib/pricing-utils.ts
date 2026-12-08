@@ -43,6 +43,38 @@ export function formatCad(value: number): string {
   return `$${value.toLocaleString("en-CA", { maximumFractionDigits: 0 })}`;
 }
 
+/**
+ * "Was / value" label as typed by the owner. A bare number ("2499", "3000+") gets a $ and
+ * thousands separators ("$2,499", "$3,000+"); anything else ("$3,000+", "Reg. $500") is
+ * shown exactly as entered. The number itself is never changed.
+ */
+export function formatCompareAt(value: string): string {
+  const trimmed = value.trim();
+  const match = /^(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?(\+?)$/.exec(trimmed);
+  if (!match) return trimmed;
+  const whole = Number(match[1].replace(/,/g, ""));
+  return `$${whole.toLocaleString("en-CA")}${match[2] ?? ""}${match[3]}`;
+}
+
+/**
+ * First dollar amount in a display price ("From $1,549 + HST" → 1549, "$400 / step" → 400),
+ * or null when it has none ("Quoted by size").
+ */
+export function displayPriceAmount(display: string): number | null {
+  const match = /\$\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?/.exec(display);
+  return match ? Number(match[1].replace(/,/g, "") + (match[2] ?? "")) : null;
+}
+
+/**
+ * True when the owner's display price and the "number for ads" disagree, e.g. display
+ * "From $1,549 + HST" but number 1749. The quote widget chips and ad conversion values use
+ * the number, so a mismatch shows visitors and Google two different prices.
+ */
+export function pricesDisagree(display: string, priceCad: number | null): boolean {
+  const shown = displayPriceAmount(display);
+  return shown !== null && priceCad !== null && shown !== priceCad;
+}
+
 /** Lowest active numeric price among the given slugs (used for "From $X" copy). */
 export function minPrice(services: ServicePricing[], slugs: readonly string[]): number | null {
   const prices = pickServices(services, slugs)

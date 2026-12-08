@@ -5,6 +5,7 @@ import { ElfsightReviewsBadge } from "@/components/elfsight-reviews-badge";
 import { FloatingWhatsApp, MobileStickyBar } from "@/components/contact-bars";
 import { JsonLd } from "@/components/json-ld";
 import { PromoBanner } from "@/components/promo-banner";
+import { QuoteDeepLink } from "@/components/quote-deep-link";
 import { SiteFooterContent } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getGoogleReviews } from "@/lib/google-reviews";
@@ -55,6 +56,7 @@ export default async function FunnelLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={null}>
         <AttributionCapture />
       </Suspense>
+      <QuoteDeepLink />
     </>
   );
 }

@@ -2,7 +2,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { SITE } from "@/config/site";
 import { REVIEWS_CACHE_TAG } from "@/lib/google-reviews";
 import { PRICING_CACHE_TAG } from "@/lib/pricing";
-import { normalizeRow } from "@/lib/pricing-utils";
+import { normalizeRow, pricesDisagree } from "@/lib/pricing-utils";
 import { getAdminClient } from "@/lib/supabase";
 import { checkOwnerKey } from "@/lib/server/owner-auth";
 import {
@@ -149,6 +149,32 @@ export async function POST(request: Request) {
       return json({ error: `Check the fields for "${typeof slug === "string" ? slug : "a service"}": display price is required and price must be a number.` }, 422);
     }
     rows.push(row);
+  }
+
+  // The quote widget and ad conversion values use price_cad; visitors see display_price.
+  // Reject a mismatch only on rows whose prices this save changes, so an older mismatch
+  // can't lock the owner out of promo or rating saves.
+  const { data: current, error: readError } = await client
+    .from("service_pricing")
+    .select("slug, display_price, price_cad")
+    .in("slug", rows.map((r) => r.slug));
+  if (readError) {
+    console.error("[api/owner/pricing] price read failed:", readError.message);
+    return json({ error: readError.message }, 502);
+  }
+  const stored = new Map((current ?? []).map((r) => [r.slug as string, r]));
+  for (const row of rows) {
+    const before = stored.get(row.slug);
+    const beforePrice = before?.price_cad === null || before?.price_cad === undefined ? null : Number(before.price_cad);
+    const changed = !before || before.display_price !== row.display_price || beforePrice !== row.price_cad;
+    if (changed && pricesDisagree(row.display_price, row.price_cad)) {
+      return json(
+        {
+          error: `"${row.slug}": the display price "${row.display_price}" and the number for ads (${row.price_cad}) don't match. Change one so they match.`,
+        },
+        422,
+      );
+    }
   }
 
   const results = await Promise.all(

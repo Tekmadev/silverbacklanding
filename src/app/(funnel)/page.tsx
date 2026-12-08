@@ -10,14 +10,23 @@ import { HERO_PAINT } from "@/config/media";
 import { SITE } from "@/config/site";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { getSiteData } from "@/lib/pricing";
-import { formatCad, minPrice } from "@/lib/pricing-utils";
+import { findService, formatCad, minPrice } from "@/lib/pricing-utils";
 import { faqSchema } from "@/lib/schema";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { rating, count } = await getGoogleReviews();
+  const [{ rating, count }, { services }] = await Promise.all([getGoogleReviews(), getSiteData()]);
+  // Prices come from the same live table as the page, so search snippets never go stale.
+  const interior = minPrice(services, INTERIOR_SLUGS);
+  const tint = findService(services, "window_tint")?.price_cad ?? null;
+  const bundle = findService(services, "ppf_ceramic_bundle")?.price_cad ?? null;
+  const offers = [
+    interior !== null ? `Winter interior resets from ${formatCad(interior)}` : null,
+    tint !== null ? `window tint ${formatCad(tint)}` : null,
+    bundle !== null ? `Full Front PPF + Ceramic from ${formatCad(bundle)} + HST` : null,
+  ].filter(Boolean);
   return {
     title: { absolute: "Silverback Auto Detailing | Burlington Detailing, PPF, Ceramic & Tint" },
-    description: `Burlington's heated indoor detailing studio. Winter interior resets from $279, window tint $349, Full Front PPF + Ceramic from $2,499 + HST. ${rating.toFixed(1)}★ from ${count} Google reviews.`,
+    description: `Burlington's heated indoor detailing studio.${offers.length ? ` ${offers.join(", ")}.` : ""} ${rating.toFixed(1)}★ from ${count} Google reviews.`,
     alternates: { canonical: "/" },
     openGraph: { url: "/" },
   };
@@ -109,14 +118,14 @@ export default async function HomePage() {
       <ProcessStrip />
 
       <section aria-labelledby="quote-section-heading" className="mx-auto max-w-6xl px-4 py-20 md:px-6 md:py-28">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-start">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-start">
           <SectionHeading
             id="quote-section-heading"
             eyebrow="Fastest way to a price"
             title="Know your number before you drive over"
             intro="Tap one or more services, add your vehicle and number, and your quote request opens in WhatsApp with everything filled in."
           />
-          <div id="quote" className="scroll-mt-24">
+          <div id="quote">
             <QuoteForm services={services} headingLevel="h3" />
           </div>
         </div>

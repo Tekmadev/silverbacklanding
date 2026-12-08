@@ -47,9 +47,9 @@ create trigger service_pricing_set_updated_at
 insert into public.service_pricing
   (slug, name, category, price_cad, display_price, compare_at_price, badge, short_desc, sort_order)
 values
-  ('ppf_ceramic_bundle', 'Full Front PPF + Ceramic Winter Shield Bundle', 'protection', 2499, 'From $2,499 + HST', '$3,000+', 'Save $500–$600',
+  ('ppf_ceramic_bundle', 'Full Front PPF + Ceramic Winter Shield Bundle', 'protection', 1749, 'From $1,749 + HST', '$3,000+', 'Save $500–$600',
    'Full front-end rock-chip PPF paired with ceramic paint protection. Our flagship winter shield.', 10),
-  ('ppf_full_front', 'Full Front End PPF', 'protection', 1799, 'From $1,799 + HST', null, null,
+  ('ppf_full_front', 'Full Front End PPF', 'protection', 1549, 'From $1,549 + HST', '2499', null,
    'Full hood, full fenders, front bumper, mirrors & headlights protected against QEW/403 gravel & road salt.', 20),
   ('window_tint', 'All-Around Window Tinting', 'protection', 349, '$349 + HST', null, 'Popular Add-On',
    'Full side & rear windows (excluding windshield), standalone or bundled with PPF/Ceramic.', 30),
@@ -57,9 +57,9 @@ values
    'Hydrophobic weather & UV shield. Decontamination, clay bar & panel prep included.', 40),
   ('ceramic_lifetime', 'Lifetime (12-Yr) Ceramic Coating', 'protection', 1299, '$1,299 + HST', null, null,
    'Our thickest 12-year rated professional shield. Multi-stage correction recommended prior.', 50),
-  ('paint_correction', 'Paint Correction', 'protection', 400, '$400 / step', null, null,
+  ('paint_correction', 'Paint Correction', 'protection', 400, '$400 / step', '500', null,
    'Paint thickness gauge measured, wet sanding, heavy cut & refining polish.', 60),
-  ('interior_deep_clean', 'Interior Deep Clean', 'interior', 279, '$279 + HST', null, 'Winter Favorite',
+  ('interior_deep_clean', 'Interior Deep Clean', 'interior', 279, '$279 + HST', '399', 'Winter Favorite',
    'Steam shampoo, hot-water stain & salt extraction, leather & fabric care.', 70),
   ('silver_deep_clean', 'Silver Deep Clean', 'packages', 399, '$399 + HST', null, 'Most Complete',
    'Full interior reset, trunk, deep vents & crevices, stain removal, door jambs/sills + 2-bucket hand wash (sedan/crossover).', 80),

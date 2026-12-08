@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { pricesDisagree } from "@/lib/pricing-utils";
 import { parseRating, parseReviewCount } from "@/lib/review-settings";
 import type { PromoKey, ServicePricing } from "@/lib/types";
 
@@ -96,6 +97,10 @@ async function requestOwnerData(candidate: string): Promise<OwnerDataResult> {
 const rowKey = (r: EditableRow) =>
   `${r.display_price}|${r.compare_at_price}|${r.price_cad}|${r.is_active}`;
 
+/** Display price says one amount, "number for ads" another (e.g. "From $1,549" vs 1749). */
+const rowDisagrees = (r: EditableRow) =>
+  pricesDisagree(r.display_price, r.price_cad.trim() === "" ? null : Number(r.price_cad));
+
 export function OwnerEditor() {
   const searchParams = useSearchParams();
   const [key, setKey] = useState<string | null>(null);
@@ -185,6 +190,16 @@ export function OwnerEditor() {
     const badNumber = rows.find((r) => r.price_cad.trim() && !Number.isFinite(Number(r.price_cad)));
     if (badNumber) {
       setNotice({ tone: "error", text: `"${badNumber.name}" price must be a plain number, e.g. 2499.` });
+      return;
+    }
+    // The quote widget and ad conversion values use the number; visitors see the display price.
+    // Only rows edited now are blocked, so an old mismatch never stops a promo or rating save.
+    const drifted = rows.find((r) => dirtySlugs.has(r.slug) && rowDisagrees(r));
+    if (drifted) {
+      setNotice({
+        tone: "error",
+        text: `"${drifted.name}" shows "${drifted.display_price}" but its number for ads is ${drifted.price_cad}. Change one so they match.`,
+      });
       return;
     }
     const rating = parseRating(reviewFields.rating);
@@ -399,6 +414,12 @@ export function OwnerEditor() {
                         />
                       </label>
                     </div>
+                    {rowDisagrees(row) && (
+                      <p className="mt-2 text-sm text-danger">
+                        The display price and the number for ads don&rsquo;t match. The quote form and ad
+                        tracking use the number ({row.price_cad}), so change one to match the other.
+                      </p>
+                    )}
                   </li>
                 );
               })}

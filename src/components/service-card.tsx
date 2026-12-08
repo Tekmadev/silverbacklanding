@@ -1,3 +1,4 @@
+import { formatCompareAt } from "@/lib/pricing-utils";
 import type { ServicePricing } from "@/lib/types";
 import { ArrowRightIcon, CheckIcon, ClockIcon } from "./icons";
 import { QuoteButton } from "./quote/quote-button";
@@ -30,7 +31,7 @@ export function ServiceCard({
         {service.compare_at_price && (
           <span className="tabular text-base text-mist">
             <span className="sr-only">Regular value </span>
-            <s>{service.compare_at_price}</s>
+            <s>{formatCompareAt(service.compare_at_price)}</s>
           </span>
         )}
       </p>

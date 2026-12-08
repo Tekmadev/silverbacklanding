@@ -27,7 +27,15 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 5.5rem;
+    /* Anchor targets (#quote, ?go=quote, FAQ links) land just below the header. */
+    scroll-padding-top: 1rem;
+  }
+
+  /* The header only sticks from md up, so that is where anchors need to clear it. */
+  @media (width >= 48rem) {
+    html {
+      scroll-padding-top: 6rem;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

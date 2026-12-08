@@ -7,7 +7,7 @@ import type { PromoKey, ServicePricing } from "@/lib/types";
 function bundleOffer(services: ServicePricing[]) {
   const bundle = findService(services, "ppf_ceramic_bundle");
   const ozone = findService(services, "ozone_treatment");
-  const bundlePrice = bundle?.display_price ?? "From $2,499 + HST";
+  const bundlePrice = bundle?.display_price ?? "From $1,749 + HST";
   const saving = bundle?.badge ? ` (${bundle.badge})` : "";
   const ozoneValue = ozone?.price_cad ? `$${ozone.price_cad}` : "$150";
   return `Full Front PPF + Ceramic ${bundlePrice}${saving}, or Free ${ozoneValue} Ozone Treatment with Winter Interior Reset.`;

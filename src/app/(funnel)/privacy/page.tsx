@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { QuoteForm } from "@/components/quote/quote-section";
 import { SectionHeading } from "@/components/sections";
+import { TrackedLink } from "@/components/tracked-link";
 import { HERO_PAINT } from "@/config/media";
 import { SITE, TEL_HREF } from "@/config/site";
 import { getSiteData } from "@/lib/pricing";
@@ -323,9 +324,9 @@ export default async function PrivacyPage() {
             <ul>
               <li>
                 <strong className="text-paper">You don&rsquo;t have to use the quote form.</strong> You can call us at{" "}
-                <a href={TEL_HREF} className={`${linkClass} tabular`}>
+                <TrackedLink kind="call" location="privacy" href={TEL_HREF} className={`${linkClass} tabular`}>
                   {SITE.phoneDisplay}
-                </a>{" "}
+                </TrackedLink>{" "}
                 or visit the studio instead.
               </li>
               <li>
@@ -374,23 +375,28 @@ export default async function PrivacyPage() {
               <a href={mailto} className={`${linkClass} block w-fit [overflow-wrap:anywhere]`}>
                 {SITE.email}
               </a>
-              <a href={TEL_HREF} className={`${linkClass} tabular block w-fit`}>
+              <TrackedLink
+                kind="call"
+                location="privacy_contact"
+                href={TEL_HREF}
+                className={`${linkClass} tabular block w-fit`}
+              >
                 {SITE.phoneDisplay}
-              </a>
+              </TrackedLink>
             </address>
           </Section>
         </div>
       </div>
 
       <section aria-labelledby="quote-section-heading" className="border-t border-line">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 md:px-6 md:py-28 lg:grid-cols-[1fr_1.15fr] lg:items-start">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-20 md:px-6 md:py-28 lg:grid-cols-[1fr_1.15fr] lg:items-start">
           <SectionHeading
             id="quote-section-heading"
             eyebrow="Ready when you are"
             title="Get your price on WhatsApp"
             intro="Tap one or more services, add your vehicle and number, and your quote request opens in WhatsApp with everything filled in."
           />
-          <div id="quote" className="scroll-mt-24">
+          <div id="quote">
             <QuoteForm services={services} headingLevel="h3" />
           </div>
         </div>

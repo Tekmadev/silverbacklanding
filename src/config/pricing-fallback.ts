@@ -12,8 +12,8 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     slug: "ppf_ceramic_bundle",
     name: "Full Front PPF + Ceramic Winter Shield Bundle",
     category: "protection",
-    price_cad: 2499,
-    display_price: "From $2,499 + HST",
+    price_cad: 1749,
+    display_price: "From $1,749 + HST",
     compare_at_price: "$3,000+",
     badge: "Save $500–$600",
     short_desc:
@@ -25,9 +25,9 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     slug: "ppf_full_front",
     name: "Full Front End PPF",
     category: "protection",
-    price_cad: 1799,
-    display_price: "From $1,799 + HST",
-    compare_at_price: null,
+    price_cad: 1549,
+    display_price: "From $1,549 + HST",
+    compare_at_price: "2499",
     badge: null,
     short_desc:
       "Full hood, full fenders, front bumper, mirrors & headlights protected against QEW/403 gravel & road salt.",
@@ -79,7 +79,7 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     category: "protection",
     price_cad: 400,
     display_price: "$400 / step",
-    compare_at_price: null,
+    compare_at_price: "500",
     badge: null,
     short_desc:
       "Paint thickness gauge measured, wet sanding, heavy cut & refining polish.",
@@ -92,7 +92,7 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     category: "interior",
     price_cad: 279,
     display_price: "$279 + HST",
-    compare_at_price: null,
+    compare_at_price: "399",
     badge: "Winter Favorite",
     short_desc:
       "Steam shampoo, hot-water stain & salt extraction, leather & fabric care.",

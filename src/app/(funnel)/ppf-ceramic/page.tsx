@@ -18,21 +18,43 @@ import { FAQ_CORE, FAQ_PROTECTION } from "@/config/faq";
 import { HERO_PAINT } from "@/config/media";
 import { FLEET_SLUG } from "@/config/quote";
 import { SITE, TEL_HREF } from "@/config/site";
-import { findService, pickServices } from "@/lib/pricing-utils";
+import { findService, formatCad, formatCompareAt, minPrice, pickServices } from "@/lib/pricing-utils";
 import { getSiteData } from "@/lib/pricing";
 import { faqSchema } from "@/lib/schema";
 
-export const metadata: Metadata = {
-  title: "Full Front PPF + Ceramic from $2,499 | Burlington Paint Protection",
-  description:
-    "Stop QEW/403 rock chips and Ontario road salt. Full Front PPF + Ceramic Winter Shield from $2,499 + HST (save $500–$600). Window tint $349, ceramic from $1,099. Heated indoor bay, Burlington.",
-  alternates: { canonical: "/ppf-ceramic" },
-  openGraph: {
-    title: "Full Front PPF + Ceramic Winter Shield from $2,499 + HST",
-    url: "/ppf-ceramic",
-    images: [{ url: HERO_PAINT.src, width: HERO_PAINT.width, height: HERO_PAINT.height, alt: HERO_PAINT.alt }],
-  },
-};
+/** Prices in titles and descriptions come from the same live table as the page. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { services } = await getSiteData();
+  const priceOf = (slug: string) => findService(services, slug)?.price_cad ?? null;
+  const bundle = findService(services, "ppf_ceramic_bundle");
+  const bundlePrice = priceOf("ppf_ceramic_bundle");
+  const tint = priceOf("window_tint");
+  const ceramic = minPrice(services, ["ceramic_5yr", "ceramic_lifetime"]);
+  const from = bundlePrice !== null ? ` from ${formatCad(bundlePrice)}` : "";
+
+  const extras = [
+    tint !== null ? `Window tint ${formatCad(tint)}` : null,
+    ceramic !== null ? `ceramic from ${formatCad(ceramic)}` : null,
+  ].filter(Boolean);
+
+  return {
+    title: `Full Front PPF + Ceramic${from} | Burlington Paint Protection`,
+    description: [
+      "Stop QEW/403 rock chips and Ontario road salt.",
+      `Full Front PPF + Ceramic Winter Shield${from}${bundlePrice !== null ? " + HST" : ""}${bundle?.badge ? ` (${bundle.badge.toLowerCase()})` : ""}.`,
+      extras.length ? `${extras.join(", ")}.` : null,
+      "Heated indoor bay, Burlington.",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    alternates: { canonical: "/ppf-ceramic" },
+    openGraph: {
+      title: `Full Front PPF + Ceramic Winter Shield${from}${bundlePrice !== null ? " + HST" : ""}`,
+      url: "/ppf-ceramic",
+      images: [{ url: HERO_PAINT.src, width: HERO_PAINT.width, height: HERO_PAINT.height, alt: HERO_PAINT.alt }],
+    },
+  };
+}
 
 const GRID_SLUGS = ["ppf_full_front", "window_tint", "ceramic_5yr", "ceramic_lifetime", "paint_correction"] as const;
 const FAQ = [...FAQ_PROTECTION, ...FAQ_CORE];
@@ -76,7 +98,7 @@ export default async function PpfCeramicPage() {
             <span className="tabular text-2xl font-bold text-paper md:text-3xl">{flagship.display_price}</span>
             {flagship.compare_at_price && (
               <span className="tabular text-base text-mist">
-                Reg. <s>{flagship.compare_at_price}</s>
+                Reg. <s>{formatCompareAt(flagship.compare_at_price)}</s>
               </span>
             )}
             {flagship.badge && (
