@@ -9,11 +9,16 @@ import { SiteFooterContent } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { getSiteData } from "@/lib/pricing";
+import { getActivePromo } from "@/lib/promo";
 import { businessSchema } from "@/lib/schema";
 
 /** Shared shell for the three public paid-ad routes. */
 export default async function FunnelLayout({ children }: LayoutProps<"/">) {
-  const [{ services, promo }, reviews] = await Promise.all([getSiteData(), getGoogleReviews()]);
+  const [{ services }, { promo, phase }, reviews] = await Promise.all([
+    getSiteData(),
+    getActivePromo(),
+    getGoogleReviews(),
+  ]);
 
   return (
     <>
@@ -27,7 +32,7 @@ export default async function FunnelLayout({ children }: LayoutProps<"/">) {
 
       {promo !== "none" && (
         <aside aria-label="Current offer">
-          <PromoBanner promo={promo} services={services} />
+          <PromoBanner promo={promo} phase={phase} services={services} />
         </aside>
       )}
       <header className="md:sticky md:top-0 md:z-40">

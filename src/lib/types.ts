@@ -16,7 +16,7 @@ export interface ServicePricing {
   is_active: boolean;
 }
 
-export const PROMO_KEYS = ["black_friday", "winter", "none"] as const;
+export const PROMO_KEYS = ["boxing_week", "black_friday", "winter", "none"] as const;
 export type PromoKey = (typeof PROMO_KEYS)[number];
 
 export function isPromoKey(value: unknown): value is PromoKey {

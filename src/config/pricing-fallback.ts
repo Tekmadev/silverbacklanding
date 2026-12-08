@@ -177,4 +177,4 @@ export const PRICING_FALLBACK: ServicePricing[] = [
   },
 ];
 
-export const PROMO_FALLBACK: PromoKey = "black_friday";
+export const PROMO_FALLBACK: PromoKey = "boxing_week";

@@ -8,6 +8,11 @@ import type { PromoKey, ServicePricing } from "@/lib/types";
 const KEY_STORAGE = "sb_owner_key";
 
 const PROMO_OPTIONS: { value: PromoKey; label: string; hint: string }[] = [
+  {
+    value: "boxing_week",
+    label: "Boxing Week",
+    hint: "Automatic: coming soon, live Dec 20 to Jan 1, then Winter",
+  },
   { value: "black_friday", label: "Black Friday", hint: "PPF + Ceramic deal & free ozone banner" },
   { value: "winter", label: "Winter", hint: "Road salt & rock-chip banner" },
   { value: "none", label: "None", hint: "Hide the banner" },
@@ -268,7 +273,7 @@ export function OwnerEditor() {
     <div className="mt-8 space-y-10 pb-32">
       <fieldset className="rounded-2xl border border-line bg-onyx p-5">
         <legend className="eyebrow px-1 text-mist">Promo banner</legend>
-        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {PROMO_OPTIONS.map((option) => (
             <label
               key={option.value}

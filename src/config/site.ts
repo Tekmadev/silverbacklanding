@@ -33,7 +33,7 @@ export const SITE = {
    * Last-resort backup only. Change the rating and count in /owner/prices (no code or
    * redeploy needed). Live Google numbers replace both once GOOGLE_PLACES_API_KEY is set.
    */
-  rating: { value: 5.0, count: 45 },
+  rating: { value: 5.0, count: 46 },
 
   serviceArea: [
     "Burlington",

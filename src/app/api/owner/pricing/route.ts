@@ -127,7 +127,7 @@ export async function POST(request: Request) {
     reviewCount?: unknown;
   };
   if (!Array.isArray(services) || services.length > 100 || !isPromoKey(promo)) {
-    return json({ error: "Expected { services: [...], promo: 'black_friday' | 'winter' | 'none' }." }, 400);
+    return json({ error: "Expected { services: [...], promo: 'boxing_week' | 'black_friday' | 'winter' | 'none' }." }, 400);
   }
 
   // Rating and count are optional so older editor tabs can still save prices.
