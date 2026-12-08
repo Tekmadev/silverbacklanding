@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SITE, TEL_HREF } from "@/config/site";
 import { MapPinIcon, PhoneIcon } from "./icons";
 import { Logo } from "./logo";
@@ -62,7 +63,11 @@ export function SiteFooterContent() {
         </div>
       </div>
       <p className="border-t border-line px-4 py-6 text-center text-xs text-mist">
-        © {SITE.name}. All prices in CAD, plus HST.
+        © {SITE.name}. All prices in CAD, plus HST.{" "}
+        <span aria-hidden="true">·</span>{" "}
+        <Link href="/privacy" prefetch={false} className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-paper">
+          Privacy policy
+        </Link>
       </p>
     </div>
   );

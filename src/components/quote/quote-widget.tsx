@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { SELECT_SERVICE_EVENT, type SelectServiceDetail } from "@/config/quote";
 import { SITE, TEL_HREF, whatsappHref } from "@/config/site";
@@ -318,7 +319,11 @@ export function QuoteWidget({ chips, extras, defaultSlug, headingLevel = "h2" }:
               <ArrowRightIcon width={18} height={18} />
             </button>
             <p className="mt-3 text-center text-xs leading-relaxed text-mist">
-              We only use your number to send your quote. No spam, ever.
+              We only contact you about your quote. No spam, ever. To measure our ads, a scrambled copy of your
+              number goes to Google and Meta. Prefer not? Call us instead.{" "}
+              <Link href="/privacy" prefetch={false} className="underline underline-offset-2 hover:text-paper">
+                Privacy policy
+              </Link>
             </p>
           </div>
         </form>
