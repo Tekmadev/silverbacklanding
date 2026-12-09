@@ -25,10 +25,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
   title: "Winter Interior Deep Clean & Salt Removal in Burlington from $279",
   description:
-    `Salt-crusted carpets, coffee & kid stains, stale odours, lease returns. Steam shampoo + hot-water extraction in a heated indoor bay. Same-day, from $279 + HST. ${rating.toFixed(1)}★ (${count} Google reviews).`,
+    `Salt-crusted carpets, coffee & kid stains, stale odours, lease returns. Steam shampoo + hot-water extraction in a heated indoor bay. Same-day, from $279. ${rating.toFixed(1)}★ (${count} Google reviews).`,
   alternates: { canonical: "/winter-interior" },
   openGraph: {
-    title: "Winter Interior Reset from $279 + HST | Silverback Auto Detailing",
+    title: "Winter Interior Reset from $279 | Silverback Auto Detailing",
     url: "/winter-interior",
     images: [{ url: HERO_INTERIOR.src, width: HERO_INTERIOR.width, height: HERO_INTERIOR.height, alt: HERO_INTERIOR.alt }],
   },
@@ -67,7 +67,7 @@ export default async function WinterInteriorPage() {
           <p>
             Steam shampoo and hot-water extraction pull out road salt, coffee and kid stains, and stale
             odours. Perfect before a lease return. Done in our heated indoor studio, same-day in 3–5 hours
-            {from !== null ? <>, from <strong className="text-paper">{formatCad(from)} + HST</strong></> : null}.
+            {from !== null ? <>, from <strong className="text-paper">{formatCad(from)}</strong></> : null}.
           </p>
         }
         aside={<QuoteForm services={services} defaultSlug="interior_deep_clean" />}
@@ -155,7 +155,7 @@ export default async function WinterInteriorPage() {
       <FaqSection items={FAQ} />
       <FinalCta
         title="Salt out. Showroom in."
-        text="Tell us your vehicle and we'll send your exact price on WhatsApp: CAD + HST, confirmed before we start."
+        text="Tell us your vehicle and we'll send your exact price on WhatsApp, in CAD and confirmed before we start."
       />
 
       <JsonLd data={faqSchema(FAQ)} />

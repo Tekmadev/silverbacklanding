@@ -3,12 +3,17 @@ import type { ServiceCategory, ServicePricing } from "./types";
 const CATEGORIES: readonly ServiceCategory[] = ["protection", "interior", "packages", "addons"];
 
 /** Coerces a raw DB row into a safe `ServicePricing`, or null if unusable. */
+/** Prices are shown without tax wording to match the ads: "From $1,549 + HST" → "From $1,549". */
+export function stripTaxWording(price: string): string {
+  return price.replace(/\s*(?:\+|plus)\s*(?:HST|tax(?:es)?)\b\.?/gi, "").trim();
+}
+
 export function normalizeRow(raw: unknown): ServicePricing | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
-  if (typeof r.slug !== "string" || typeof r.display_price !== "string" || !r.display_price.trim()) {
-    return null;
-  }
+  if (typeof r.slug !== "string" || typeof r.display_price !== "string") return null;
+  const display = stripTaxWording(r.display_price);
+  if (!display) return null;
   const price = r.price_cad === null || r.price_cad === undefined ? null : Number(r.price_cad);
   const category = CATEGORIES.includes(r.category as ServiceCategory)
     ? (r.category as ServiceCategory)
@@ -19,7 +24,7 @@ export function normalizeRow(raw: unknown): ServicePricing | null {
     name: typeof r.name === "string" ? r.name : r.slug,
     category,
     price_cad: price !== null && Number.isFinite(price) ? price : null,
-    display_price: r.display_price,
+    display_price: display,
     compare_at_price: str(r.compare_at_price),
     badge: str(r.badge),
     short_desc: typeof r.short_desc === "string" ? r.short_desc : "",
@@ -57,7 +62,7 @@ export function formatCompareAt(value: string): string {
 }
 
 /**
- * First dollar amount in a display price ("From $1,549 + HST" → 1549, "$400 / step" → 400),
+ * First dollar amount in a display price ("From $1,549" → 1549, "$400 / step" → 400),
  * or null when it has none ("Quoted by size").
  */
 export function displayPriceAmount(display: string): number | null {
@@ -67,7 +72,7 @@ export function displayPriceAmount(display: string): number | null {
 
 /**
  * True when the owner's display price and the "number for ads" disagree, e.g. display
- * "From $1,549 + HST" but number 1749. The quote widget chips and ad conversion values use
+ * "From $1,549" but number 1749. The quote widget chips and ad conversion values use
  * the number, so a mismatch shows visitors and Google two different prices.
  */
 export function pricesDisagree(display: string, priceCad: number | null): boolean {

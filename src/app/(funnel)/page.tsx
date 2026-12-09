@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const offers = [
     interior !== null ? `Winter interior resets from ${formatCad(interior)}` : null,
     tint !== null ? `window tint ${formatCad(tint)}` : null,
-    bundle !== null ? `Full Front PPF + Ceramic from ${formatCad(bundle)} + HST` : null,
+    bundle !== null ? `Full Front PPF + Ceramic from ${formatCad(bundle)}` : null,
   ].filter(Boolean);
   return {
     title: { absolute: "Silverback Auto Detailing | Burlington Detailing, PPF, Ceramic & Tint" },
@@ -58,7 +58,7 @@ function PathCard({
         <span className="eyebrow text-mist">{eyebrow}</span>
         <span className="display mt-3 text-[2rem] text-paper md:text-[2.35rem]">{title}</span>
         {from !== null && (
-          <span className="tabular mt-3 text-lg font-semibold text-paper">From {formatCad(from)} + HST</span>
+          <span className="tabular mt-3 text-lg font-semibold text-paper">From {formatCad(from)}</span>
         )}
         <span className="mt-2 text-[0.9375rem] leading-relaxed text-mist">{text}</span>
         <span className="mt-6 inline-flex items-center gap-2 font-semibold text-paper">

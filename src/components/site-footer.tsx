@@ -12,7 +12,7 @@ export function SiteFooterContent() {
           <Logo tone="light" placement="footer" />
           <p className="max-w-xs text-sm leading-relaxed text-mist">
             Studio-grade detailing, paint protection film, ceramic coating and window tint in a
-            heated indoor bay. Prices in CAD + HST, confirmed before work begins.
+            heated indoor bay. Prices in CAD, confirmed before work begins.
           </p>
         </div>
 
@@ -63,7 +63,7 @@ export function SiteFooterContent() {
         </div>
       </div>
       <p className="border-t border-line px-4 py-6 text-center text-xs text-mist">
-        © {SITE.name}. All prices in CAD, plus HST.{" "}
+        © {SITE.name}. All prices in CAD.{" "}
         <span aria-hidden="true">·</span>{" "}
         <Link href="/privacy" prefetch={false} className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-paper">
           Privacy policy

@@ -46,7 +46,7 @@ export function ProcessStrip() {
   const items = [
     { icon: ClockIcon, title: "Interior resets & tint", text: "Same-day · 2–5 hrs" },
     { icon: HeatIcon, title: "PPF & ceramic", text: "1–2 days, heated indoor cure" },
-    { icon: TagIcon, title: "CAD + HST, upfront", text: "Confirmed before we start" },
+    { icon: TagIcon, title: "Upfront CAD pricing", text: "Confirmed before we start" },
     { icon: CardIcon, title: "Easy payment", text: "Cash · Credit · Interac e-Transfer" },
   ];
   return (

@@ -19,7 +19,7 @@ export async function GET() {
 
   const body = `# ${SITE.name}
 
-> Studio auto detailing, paint protection film (PPF), ceramic coating, paint correction and window tint in a heated indoor bay in Burlington, Ontario, Canada. Rated ${reviews.rating.toFixed(1)}/5 from ${reviews.count} Google reviews. All prices in CAD plus HST, confirmed upfront before work begins.
+> Studio auto detailing, paint protection film (PPF), ceramic coating, paint correction and window tint in a heated indoor bay in Burlington, Ontario, Canada. Rated ${reviews.rating.toFixed(1)}/5 from ${reviews.count} Google reviews. All prices in CAD, confirmed upfront before work begins.
 
 ## Contact
 - Address: ${SITE.address.full} (${SITE.address.landmark})
@@ -38,7 +38,7 @@ export async function GET() {
 - [Full Front PPF, ceramic coating & window tint](${SITE.url}/ppf-ceramic)
 - [Privacy policy](${SITE.url}/privacy)
 
-## Current prices (CAD + HST)
+## Current prices (CAD)
 ${priceLines.join("\n")}
 
 Larger SUVs, trucks and 3-row interiors are quoted fairly by size and condition.

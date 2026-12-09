@@ -6,7 +6,7 @@ export interface ServicePricing {
   category: ServiceCategory;
   /** Numeric CAD price used for JSON-LD offers and ad conversion values. */
   price_cad: number | null;
-  /** Human-readable price shown on the site, e.g. "From $2,499 + HST". */
+  /** Human-readable price shown on the site, e.g. "From $2,499". */
   display_price: string;
   /** Optional strikethrough value anchor, e.g. "$3,000+". */
   compare_at_price: string | null;

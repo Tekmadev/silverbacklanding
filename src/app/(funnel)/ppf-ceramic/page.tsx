@@ -41,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: `Full Front PPF + Ceramic${from} | Burlington Paint Protection`,
     description: [
       "Stop QEW/403 rock chips and Ontario road salt.",
-      `Full Front PPF + Ceramic Winter Shield${from}${bundlePrice !== null ? " + HST" : ""}${bundle?.badge ? ` (${bundle.badge.toLowerCase()})` : ""}.`,
+      `Full Front PPF + Ceramic Winter Shield${from}${bundle?.badge ? ` (${bundle.badge.toLowerCase()})` : ""}.`,
       extras.length ? `${extras.join(", ")}.` : null,
       "Heated indoor bay, Burlington.",
     ]
@@ -49,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
       .join(" "),
     alternates: { canonical: "/ppf-ceramic" },
     openGraph: {
-      title: `Full Front PPF + Ceramic Winter Shield${from}${bundlePrice !== null ? " + HST" : ""}`,
+      title: `Full Front PPF + Ceramic Winter Shield${from}`,
       url: "/ppf-ceramic",
       images: [{ url: HERO_PAINT.src, width: HERO_PAINT.width, height: HERO_PAINT.height, alt: HERO_PAINT.alt }],
     },
@@ -125,7 +125,7 @@ export default async function PpfCeramicPage() {
           id="protection-heading"
           eyebrow="Protection menu"
           title="Armour, priced upfront"
-          intro="Live studio pricing in CAD + HST. Larger SUVs and trucks are quoted by size before any work begins."
+          intro="Live studio pricing in CAD. Larger SUVs and trucks are quoted by size before any work begins."
         />
 
         <ul className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">

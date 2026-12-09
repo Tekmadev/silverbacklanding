@@ -18,7 +18,7 @@ export interface QuoteOption {
   name: string;
   /** Chip price suffix, e.g. "$2,499+" (null for Fleet/B2B) */
   priceText: string | null;
-  /** Full display price for the WhatsApp message, e.g. "From $2,499 + HST" */
+  /** Full display price for the WhatsApp message, e.g. "From $2,499" */
   displayPrice: string | null;
   valueCad: number | null;
 }
@@ -155,7 +155,7 @@ export function QuoteWidget({ chips, extras, defaultSlug, headingLevel = "h2" }:
     <div className="rounded-3xl border border-line bg-onyx p-5 shadow-[0_30px_80px_rgba(0,0,0,0.5)] md:p-7">
       <Heading className="display text-[2rem] text-paper md:text-[2.4rem]">Your price in 3 taps</Heading>
       <p className="mt-2 text-sm leading-relaxed text-mist">
-        Upfront CAD + HST pricing. Your quote opens in WhatsApp. No forms to wait on.
+        Upfront CAD pricing. Your quote opens in WhatsApp. No forms to wait on.
       </p>
 
       {sentUrl ? (

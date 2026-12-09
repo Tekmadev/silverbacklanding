@@ -13,7 +13,7 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     name: "Full Front PPF + Ceramic Winter Shield Bundle",
     category: "protection",
     price_cad: 1749,
-    display_price: "From $1,749 + HST",
+    display_price: "From $1,749",
     compare_at_price: "$3,000+",
     badge: "Save $500–$600",
     short_desc:
@@ -26,7 +26,7 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     name: "Full Front End PPF",
     category: "protection",
     price_cad: 1549,
-    display_price: "From $1,549 + HST",
+    display_price: "From $1,549",
     compare_at_price: "2499",
     badge: null,
     short_desc:
@@ -39,7 +39,7 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     name: "All-Around Window Tinting",
     category: "protection",
     price_cad: 349,
-    display_price: "$349 + HST",
+    display_price: "$349",
     compare_at_price: null,
     badge: "Popular Add-On",
     short_desc:
@@ -52,7 +52,7 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     name: "5-Year Ceramic Coating",
     category: "protection",
     price_cad: 1099,
-    display_price: "$1,099 + HST",
+    display_price: "$1,099",
     compare_at_price: null,
     badge: null,
     short_desc:
@@ -65,7 +65,7 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     name: "Lifetime (12-Yr) Ceramic Coating",
     category: "protection",
     price_cad: 1299,
-    display_price: "$1,299 + HST",
+    display_price: "$1,299",
     compare_at_price: null,
     badge: null,
     short_desc:
@@ -91,7 +91,7 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     name: "Interior Deep Clean",
     category: "interior",
     price_cad: 279,
-    display_price: "$279 + HST",
+    display_price: "$279",
     compare_at_price: "399",
     badge: "Winter Favorite",
     short_desc:
@@ -104,7 +104,7 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     name: "Silver Deep Clean",
     category: "packages",
     price_cad: 399,
-    display_price: "$399 + HST",
+    display_price: "$399",
     compare_at_price: null,
     badge: "Most Complete",
     short_desc:
@@ -117,7 +117,7 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     name: "Gold Correct & Protect",
     category: "packages",
     price_cad: 499,
-    display_price: "$499 + HST",
+    display_price: "$499",
     compare_at_price: null,
     badge: null,
     short_desc:
@@ -130,7 +130,7 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     name: "Bronze Maintenance",
     category: "packages",
     price_cad: 150,
-    display_price: "$150 + HST",
+    display_price: "$150",
     compare_at_price: null,
     badge: null,
     short_desc:
@@ -143,7 +143,7 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     name: "Ozone Odour Treatment",
     category: "addons",
     price_cad: 150,
-    display_price: "$150 + HST",
+    display_price: "$150",
     compare_at_price: null,
     badge: null,
     short_desc: "Complete interior odour & bacteria elimination.",
@@ -155,7 +155,7 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     name: "Clay Bar Decontamination",
     category: "addons",
     price_cad: 150,
-    display_price: "$150 + HST",
+    display_price: "$150",
     compare_at_price: null,
     badge: null,
     short_desc:
@@ -168,7 +168,7 @@ export const PRICING_FALLBACK: ServicePricing[] = [
     name: "Interior Refresh",
     category: "addons",
     price_cad: 99,
-    display_price: "$99 + HST",
+    display_price: "$99",
     compare_at_price: null,
     badge: null,
     short_desc: "Vacuum, dash/console/door wipe down & interior glass.",

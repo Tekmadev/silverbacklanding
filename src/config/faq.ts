@@ -7,7 +7,7 @@ export interface FaqItem {
 export const FAQ_CORE: FaqItem[] = [
   {
     q: "Is the price I see the price I pay?",
-    a: "Yes. Every price is in CAD plus HST and confirmed with you before any work begins, so there are no surprise counter upsells. Larger SUVs, trucks and 3-row interiors are quoted fairly by size and condition, and you get that number before we start.",
+    a: "Yes. Every price is in CAD and confirmed with you before any work begins, so there are no surprise counter upsells. Larger SUVs, trucks and 3-row interiors are quoted fairly by size and condition, and you get that number before we start.",
   },
   {
     q: "How long will you have my vehicle?",
