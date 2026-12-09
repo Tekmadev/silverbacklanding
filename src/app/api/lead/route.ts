@@ -147,6 +147,18 @@ export async function POST(request: NextRequest) {
   const client = getAdminClient();
   let stored = false;
 
+  // A re-submitted quote reuses its event id (see leadEventId). It is already stored and
+  // already sent to Meta, so record nothing twice.
+  if (client) {
+    const { data: existing, error: lookupError } = await client
+      .from("leads")
+      .select("id")
+      .eq("event_id", eventId)
+      .limit(1);
+    if (lookupError) console.error("[api/lead] duplicate check failed:", lookupError.message);
+    if (existing?.length) return Response.json({ ok: true, stored: true, duplicate: true });
+  }
+
   if (client && !isBot(request)) {
     const { error } = await client.from("leads").insert({
       event_id: eventId,

@@ -7,7 +7,7 @@ import type { PromoKey } from "./types";
 export type PromoPhase = "coming_soon" | "live";
 
 export interface ActivePromo {
-  /** The promo to show right now ("boxing_week" turns into "winter" once it ends). */
+  /** The promo to show right now ("boxing_week" turns into "none" once it ends). */
   promo: PromoKey;
   /** Only for time-boxed promos: before or during the window. */
   phase: PromoPhase | null;
@@ -43,7 +43,8 @@ export async function getActivePromo(): Promise<ActivePromo> {
       active = { promo, phase: "live" };
       secondsToNextSwitch = (end - now) / 1000;
     } else {
-      active = { promo: "winter", phase: null };
+      // Deal over: hide the banner and its deal text. The owner can pick Winter again.
+      active = { promo: "none", phase: null };
     }
   }
 

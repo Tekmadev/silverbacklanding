@@ -7,7 +7,7 @@
 | `/` | Funnel selector: Winter Interior vs. PPF/Ceramic/Tint, plus the 3-tap quote widget |
 | `/winter-interior` | Mid-ticket ad landing page ($279–$499) |
 | `/ppf-ceramic` | High-ticket ad landing page ($349–$2,499+) |
-| `/owner/prices?key=…` | Private editor for prices, promo banner and Google rating/review count (noindex, key-checked server-side) |
+| `/owner/prices` | Private editor for prices, promo banner and Google rating/review count (noindex, password sign-in, httpOnly session cookie) |
 | `/api/lead` · `/api/track` · `/api/owner/pricing` | Lead capture, click beacons, owner saves |
 | `/llms.txt` · `/sitemap.xml` · `/robots.txt` | AEO/SEO (llms.txt is generated from live prices) |
 
@@ -26,8 +26,9 @@ Fill the same 12 keys in Vercel → Project → Settings → Environment Variabl
 Every key is optional for `npm run build`: without Supabase the site serves
 `src/config/pricing-fallback.ts`, and any tracking tag without an ID is skipped.
 
-Generate the owner key with `openssl rand -hex 24`, then bookmark
-`https://book.silverbackdetail.com/owner/prices?key=<OWNER_PRICE_KEY>` on the owner's phone.
+Set `OWNER_PASSWORD` (12+ characters) and bookmark `https://book.silverbackdetail.com/owner/prices`
+on the owner's phone. The password is typed on the page, never put in the URL; a sign-in lasts
+12 hours, and changing the password (then redeploying) signs everyone out.
 
 ## 3. Run
 

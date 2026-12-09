@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { SELECT_SERVICE_EVENT, type SelectServiceDetail } from "@/config/quote";
 import { SITE, TEL_HREF, whatsappHref } from "@/config/site";
-import { uuid } from "@/lib/attribution";
 import { toE164 } from "@/lib/phone";
-import { trackLead } from "@/lib/tracking";
+import { leadEventId, trackLead } from "@/lib/tracking";
 import { buildQuoteMessage } from "@/lib/whatsapp-message";
 import { ArrowRightIcon, CheckIcon, WhatsAppIcon } from "../icons";
 import { TrackedLink } from "../tracked-link";
@@ -115,8 +114,10 @@ export function QuoteWidget({ chips, extras, defaultSlug, headingLevel = "h2" }:
     }
 
     const honeypot = (event.currentTarget.elements.namedItem("website") as HTMLInputElement | null)?.value;
-    const eventId = uuid();
     const cleanVehicle = vehicle.trim().slice(0, 80);
+    const serviceSlugs = selectedOptions.map((o) => o.slug);
+    // Same quote re-sent in this session keeps its first event id (no double conversion).
+    const eventId = leadEventId(serviceSlugs, cleanVehicle, phoneE164);
     const url = whatsappHref(
       buildQuoteMessage({
         services: selectedOptions.map((o) => ({ name: o.name, displayPrice: o.displayPrice })),
@@ -129,7 +130,7 @@ export function QuoteWidget({ chips, extras, defaultSlug, headingLevel = "h2" }:
     // 1–2. Tag + log the lead (fire-and-forget, keepalive).
     trackLead({
       eventId,
-      serviceSlugs: selectedOptions.map((o) => o.slug),
+      serviceSlugs,
       serviceName: selectedOptions.map((o) => o.name).join(" + "),
       valueCad: totalValue(selectedOptions),
       vehicle: cleanVehicle,

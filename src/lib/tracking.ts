@@ -6,7 +6,7 @@
  *
  * Every call is fire-and-forget and wrapped so tracking can never block a tap.
  */
-import { getAttribution, getDeviceType } from "./attribution";
+import { getAttribution, getDeviceType, uuid } from "./attribution";
 import type { SiteEventType } from "./types";
 
 type Fbq = (command: "track", event: string, params?: Record<string, unknown>, options?: { eventID?: string }) => void;
@@ -108,11 +108,68 @@ export interface LeadInput {
   website?: string;
 }
 
+const LEAD_IDS_KEY = "sb_lead_ids";
+const MAX_REMEMBERED_LEADS = 20;
+
+/** 53-bit string hash (cyrb53), so the phone and vehicle are not kept as readable text. */
+function hash53(text: string): string {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+/** Same services (any order), vehicle (any case/spacing) and phone = the same quote. */
+function quoteFingerprint(serviceSlugs: string[], vehicle: string, phoneE164: string) {
+  const services = [...new Set(serviceSlugs)].sort().join(",");
+  const car = vehicle.trim().toLowerCase().replace(/\s+/g, " ");
+  return hash53(`${services}|${car}|${phoneE164}`);
+}
+
+/**
+ * Event id for a quote. Re-submitting the same quote in this browser session returns the
+ * id it got the first time, so Google Ads (transaction_id), Meta (eventID) and /api/lead
+ * all see one lead instead of several. A different quote gets a new id.
+ */
+export function leadEventId(serviceSlugs: string[], vehicle: string, phoneE164: string): string {
+  const fingerprint = quoteFingerprint(serviceSlugs, vehicle, phoneE164);
+  let remembered: [string, string][] = [];
+  try {
+    const parsed: unknown = JSON.parse(sessionStorage.getItem(LEAD_IDS_KEY) ?? "[]");
+    if (Array.isArray(parsed)) {
+      remembered = parsed.filter(
+        (e): e is [string, string] => Array.isArray(e) && typeof e[0] === "string" && typeof e[1] === "string",
+      );
+    }
+  } catch {
+    // Storage blocked or corrupt: fall through to a fresh id.
+  }
+
+  const known = remembered.find(([fp]) => fp === fingerprint);
+  if (known) return known[1];
+
+  const id = uuid();
+  safe(() => {
+    remembered.push([fingerprint, id]);
+    sessionStorage.setItem(LEAD_IDS_KEY, JSON.stringify(remembered.slice(-MAX_REMEMBERED_LEADS)));
+  });
+  return id;
+}
+
 /**
  * Fires browser-side conversion tags and posts the lead to /api/lead.
  * Returns immediately; the POST uses keepalive so it survives the WhatsApp redirect.
  */
 export function trackLead(lead: LeadInput) {
+  // Honeypot filled in: a bot. Fire nothing (no dataLayer, gtag, Pixel or lead row).
+  if (lead.website?.trim()) return;
+
   const value = lead.valueCad ?? 0;
 
   safe(() => {

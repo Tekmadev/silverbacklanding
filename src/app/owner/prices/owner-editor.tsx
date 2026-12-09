@@ -1,18 +1,18 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { pricesDisagree } from "@/lib/pricing-utils";
 import { parseRating, parseReviewCount } from "@/lib/review-settings";
 import type { PromoKey, ServicePricing } from "@/lib/types";
 
-const KEY_STORAGE = "sb_owner_key";
+/** Where the old ?key= version kept the key. Cleared on load so it doesn't linger. */
+const LEGACY_KEY_STORAGE = "sb_owner_key";
 
 const PROMO_OPTIONS: { value: PromoKey; label: string; hint: string }[] = [
   {
     value: "boxing_week",
     label: "Boxing Week",
-    hint: "Automatic: coming soon, live Dec 20 to Jan 1, then Winter",
+    hint: "Automatic: coming soon, live Dec 20 to Jan 1, then hidden",
   },
   { value: "black_friday", label: "Black Friday", hint: "PPF + Ceramic deal & free ozone banner" },
   { value: "winter", label: "Winter", hint: "Road salt & rock-chip banner" },
@@ -70,13 +70,13 @@ type OwnerDataResult =
     }
   | { ok: false; unauthorized: boolean; message: string };
 
-/** Pure network call with no React state, so it is safe to start from an effect. */
-async function requestOwnerData(candidate: string): Promise<OwnerDataResult> {
+/**
+ * Pure network call with no React state, so it is safe to start from an effect.
+ * Auth rides on the httpOnly session cookie set by /api/owner/session.
+ */
+async function requestOwnerData(): Promise<OwnerDataResult> {
   try {
-    const res = await fetch("/api/owner/pricing", {
-      headers: { "x-owner-key": candidate },
-      cache: "no-store",
-    });
+    const res = await fetch("/api/owner/pricing", { cache: "no-store" });
     const body = await res.json();
     if (!res.ok) {
       return { ok: false, unauthorized: res.status === 401, message: body.error ?? "Could not load prices." };
@@ -102,15 +102,9 @@ const rowDisagrees = (r: EditableRow) =>
   pricesDisagree(r.display_price, r.price_cad.trim() === "" ? null : Number(r.price_cad));
 
 export function OwnerEditor() {
-  const searchParams = useSearchParams();
-  const [key, setKey] = useState<string | null>(null);
-  const [pin, setPin] = useState("");
-  // Starts in "loading" when a key is already available, so the PIN form never flashes.
-  const [load, setLoad] = useState<LoadState>(() =>
-    typeof window !== "undefined" && (searchParams.get("key") || sessionStorage.getItem(KEY_STORAGE))
-      ? { kind: "loading" }
-      : { kind: "idle" },
-  );
+  const [password, setPassword] = useState("");
+  // Starts in "loading" while we check for an existing session, so the form never flashes.
+  const [load, setLoad] = useState<LoadState>({ kind: "loading" });
   const [rows, setRows] = useState<EditableRow[]>([]);
   const [original, setOriginal] = useState<Record<string, string>>({});
   const [promo, setPromo] = useState<PromoKey>("none");
@@ -121,16 +115,14 @@ export function OwnerEditor() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
-  const applyResult = useCallback((candidate: string, result: OwnerDataResult) => {
+  const applyResult = useCallback((result: OwnerDataResult, quietIfSignedOut = false) => {
     if (!result.ok) {
-      if (result.unauthorized) sessionStorage.removeItem(KEY_STORAGE);
-      setKey(result.unauthorized ? null : candidate);
-      setLoad({ kind: "error", message: result.message });
+      setLoad(
+        result.unauthorized && quietIfSignedOut ? { kind: "idle" } : { kind: "error", message: result.message },
+      );
       return;
     }
     const editable = result.services.map(toEditable);
-    sessionStorage.setItem(KEY_STORAGE, candidate);
-    setKey(candidate);
     setRows(editable);
     setOriginal(Object.fromEntries(editable.map((r) => [r.slug, rowKey(r)])));
     setPromo(result.promo);
@@ -142,23 +134,29 @@ export function OwnerEditor() {
     setLoad({ kind: "ready" });
   }, []);
 
-  // Auto-unlock from ?key= (bookmark) or this tab's session.
+  // Reopen straight into the editor while the session cookie is still valid.
   useEffect(() => {
-    const candidate = searchParams.get("key") || sessionStorage.getItem(KEY_STORAGE);
-    if (!candidate) return;
+    // Old bookmarks carried the key in the URL. It no longer works; wipe it from the
+    // address bar and history, and from this tab's storage.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("key")) {
+      url.searchParams.delete("key");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+    try {
+      sessionStorage.removeItem(LEGACY_KEY_STORAGE);
+    } catch {
+      // storage blocked
+    }
+
     let cancelled = false;
-    requestOwnerData(candidate).then((result) => {
-      if (!cancelled) applyResult(candidate, result);
+    requestOwnerData().then((result) => {
+      if (!cancelled) applyResult(result, true);
     });
     return () => {
       cancelled = true;
     };
-  }, [searchParams, applyResult]);
-
-  const fetchData = useCallback(
-    async (candidate: string) => applyResult(candidate, await requestOwnerData(candidate)),
-    [applyResult],
-  );
+  }, [applyResult]);
 
   const dirtySlugs = useMemo(
     () => new Set(rows.filter((r) => original[r.slug] !== rowKey(r)).map((r) => r.slug)),
@@ -181,7 +179,6 @@ export function OwnerEditor() {
   }
 
   async function save() {
-    if (!key) return;
     const missing = rows.find((r) => !r.display_price.trim());
     if (missing) {
       setNotice({ tone: "error", text: `"${missing.name}" needs a display price.` });
@@ -219,7 +216,7 @@ export function OwnerEditor() {
     try {
       const res = await fetch("/api/owner/pricing", {
         method: "POST",
-        headers: { "content-type": "application/json", "x-owner-key": key },
+        headers: { "content-type": "application/json" },
         body: JSON.stringify({
           promo,
           rating,
@@ -234,6 +231,13 @@ export function OwnerEditor() {
         }),
       });
       const body = await res.json();
+      if (res.status === 401) {
+        setNotice({
+          tone: "error",
+          text: "You were signed out (sign-ins last 12 hours). Nothing was saved. Note your changes, reload the page and sign in again.",
+        });
+        return;
+      }
       if (!res.ok) {
         setNotice({ tone: "error", text: body.error ?? "Save failed. Nothing was changed." });
         return;
@@ -250,30 +254,65 @@ export function OwnerEditor() {
     }
   }
 
-  function unlock(e: FormEvent) {
+  async function signIn(e: FormEvent) {
     e.preventDefault();
-    if (!pin.trim()) return;
+    if (!password) return;
     setLoad({ kind: "loading" });
     setNotice(null);
-    void fetchData(pin.trim());
+    try {
+      const res = await fetch("/api/owner/session", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setLoad({ kind: "error", message: body.error ?? "Could not sign in." });
+        return;
+      }
+      setPassword("");
+      applyResult(await requestOwnerData());
+    } catch {
+      setLoad({ kind: "error", message: "Network error. Check your connection and try again." });
+    }
+  }
+
+  async function signOut() {
+    if (isDirty && !window.confirm("You have unsaved changes. Sign out anyway?")) return;
+    // Only the server can clear the httpOnly cookie, so only show "signed out" once it has.
+    const cleared = await fetch("/api/owner/session", { method: "DELETE" })
+      .then((res) => res.ok)
+      .catch(() => false);
+    if (!cleared) {
+      setNotice({ tone: "error", text: "Could not sign out. Check your connection and try again." });
+      return;
+    }
+    // Discard edits so the leave-page warning stops.
+    setRows([]);
+    setOriginal({});
+    setPromo(originalPromo);
+    setReviewFields(originalReviews);
+    setNotice(null);
+    setLoad({ kind: "idle" });
   }
 
   if (load.kind !== "ready") {
     return (
-      <form onSubmit={unlock} className="mt-8 max-w-sm space-y-4" aria-describedby="owner-key-status">
+      <form onSubmit={signIn} className="mt-8 max-w-sm space-y-4" aria-describedby="owner-key-status">
         <label htmlFor="owner-key" className="block text-sm font-medium text-silver">
-          Owner key
+          Password
         </label>
         <input
           id="owner-key"
+          name="password"
           type="password"
           autoComplete="current-password"
-          value={pin}
-          onChange={(e) => setPin(e.target.value)}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
           className="h-12 w-full rounded-xl border border-steel bg-onyx px-4 text-base text-paper focus:border-paper focus:outline-none"
         />
         <button type="submit" disabled={load.kind === "loading"} className="btn w-full bg-paper text-ink disabled:opacity-50">
-          {load.kind === "loading" ? "Checking…" : "Unlock editor"}
+          {load.kind === "loading" ? "Checking…" : "Sign in"}
         </button>
         <p id="owner-key-status" role="status" className="min-h-5 text-sm text-danger">
           {load.kind === "error" ? load.message : ""}
@@ -286,6 +325,15 @@ export function OwnerEditor() {
 
   return (
     <div className="mt-8 space-y-10 pb-32">
+      <div className="-mt-4 flex justify-end">
+        <button
+          type="button"
+          onClick={signOut}
+          className="min-h-11 text-sm font-medium text-mist underline decoration-steel underline-offset-4 hover:text-paper"
+        >
+          Sign out
+        </button>
+      </div>
       <fieldset className="rounded-2xl border border-line bg-onyx p-5">
         <legend className="eyebrow px-1 text-mist">Promo banner</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">

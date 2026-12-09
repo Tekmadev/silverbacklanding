@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
 };
 
-/** Private owner page. Never linked publicly; every read/write is key-checked server-side. */
+/** Private owner page. Never linked publicly; every read/write needs the owner session cookie. */
 export default function OwnerPricesPage() {
   return (
     <main className="mx-auto min-h-dvh max-w-3xl px-4 py-10 md:py-14">

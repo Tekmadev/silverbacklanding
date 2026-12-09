@@ -4,7 +4,7 @@ import { REVIEWS_CACHE_TAG } from "@/lib/google-reviews";
 import { PRICING_CACHE_TAG } from "@/lib/pricing";
 import { normalizeRow, pricesDisagree } from "@/lib/pricing-utils";
 import { getAdminClient } from "@/lib/supabase";
-import { checkOwnerKey } from "@/lib/server/owner-auth";
+import { checkOwnerSession, checkSameOrigin } from "@/lib/server/owner-auth";
 import {
   parseRating,
   parseReviewCount,
@@ -20,7 +20,9 @@ function json(body: unknown, status = 200) {
 }
 
 async function authorize(request: Request) {
-  const auth = await checkOwnerKey(request);
+  const origin = request.method === "GET" ? { ok: true as const } : checkSameOrigin(request);
+  if (!origin.ok) return { response: json({ error: origin.error }, origin.status) };
+  const auth = checkOwnerSession(request);
   if (!auth.ok) return { response: json({ error: auth.error }, auth.status) };
   const client = getAdminClient();
   if (!client) {
